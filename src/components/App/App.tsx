@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import ReactPaginate from "react-paginate";
+import ReactPaginateImport from "react-paginate";
 import { Toaster, toast } from "react-hot-toast";
 
 import { fetchMovies } from "../../services/movieService";
@@ -11,6 +11,32 @@ import MovieGrid from "../MovieGrid/MovieGrid";
 import MovieModal from "../MovieModal/MovieModal";
 import SearchBar from "../SearchBar/SearchBar";
 import styles from "./App.module.css";
+
+// react-paginate's package is CommonJS, and Vite exposes it as { default: Component }.
+function unwrapComponent<T>(value: T): T {
+  let current: unknown = value;
+
+  for (let depth = 0; depth < 3; depth += 1) {
+    if (typeof current === "function") {
+      return current as T;
+    }
+
+    if (current === null || typeof current !== "object") {
+      return current as T;
+    }
+
+    const next = (current as Record<string, unknown>).default;
+    if (next === undefined || next === current) {
+      return current as T;
+    }
+
+    current = next;
+  }
+
+  return current as T;
+}
+
+const ReactPaginate = unwrapComponent(ReactPaginateImport);
 
 interface PageChangeEvent {
   selected: number;
